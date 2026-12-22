@@ -42,6 +42,7 @@ function LoginPage() {
             localStorage.setItem("access", response.data.access);
             localStorage.setItem("refresh", response.data.refresh);
             localStorage.setItem("username", username);
+            localStorage.setItem("role", response.data.role);
 
             alert("Login successful!");
 

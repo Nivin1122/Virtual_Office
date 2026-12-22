@@ -8,10 +8,8 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import ProtectedRoute from './ProtectedRoute'
 import LoginPage from './Login_page'
 import RegisterPage from './RegisterPage'
-import HomePage from './HomePage'
-import ManagerPage from './ManagerPage'
-import EmployeePage from './EmployeePage'
 import AdminPage from './AdminPage'
+import DashboardPage from './pages/DashboardPage'
 
 
 
@@ -25,10 +23,13 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
-        <Route element={<ProtectedRoute />}>
-          <Route path="/home" element={<HomePage />} />
-          <Route path="/manager" element={<ManagerPage />} />
-          <Route path="/employee" element={<EmployeePage />} />
+        <Route element={<ProtectedRoute allowedRoles={["manager", "employee"]} />}>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/manager" element={<DashboardPage />} />
+          <Route path="/employee" element={<DashboardPage />} />
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
           <Route path="/admin-dashboard" element={<AdminPage />} />
         </Route>
 
