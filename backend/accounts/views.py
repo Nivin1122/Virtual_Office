@@ -10,7 +10,10 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth.models import User
 from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.exceptions import TokenError
+
+from .serializers import UserListSerializer
 from .models import UserProfile
+from .permissions import IsManagerOrEmployee
 
 # Create your views here.
 
@@ -163,9 +166,42 @@ def logout_view(request):
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
-def home_view(request):
-    return Response({'message': 'welcome to the home page'})
+def employee_manager_list_view(request):
 
+    user = request.user
+
+    if user.is_superuser:
+        return Response(
+            {'error': 'Access denied'},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    try:
+        profile = user.userprofile
+    except UserProfile.DoesNotExist:
+        return Response(
+            {'error': 'User profile not found'},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    if profile.role not in ['manager', 'employee'] or not profile.is_approved:
+        return Response(
+            {'error': 'Access denied'},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    users = UserProfile.objects.filter(
+        role__in=['manager', 'employee'],
+        is_approved=True,
+        user__is_active=True
+    ).select_related('user').order_by('role', 'user__username')
+
+    serializer = UserListSerializer(users, many=True)
+
+    return Response({
+        'message': 'Users retrieved successfully',
+        'users': serializer.data
+    }, status=status.HTTP_200_OK)
 
 
 
