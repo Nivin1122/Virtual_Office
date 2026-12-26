@@ -10,6 +10,8 @@ import LoginPage from './Login_page'
 import RegisterPage from './RegisterPage'
 import AdminPage from './AdminPage'
 import DashboardPage from './pages/DashboardPage'
+import Navbar from './components/Navbar'
+import MainLayout from './layouts/MainLayout'
 
 
 
@@ -24,9 +26,11 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
 
         <Route element={<ProtectedRoute allowedRoles={["manager", "employee"]} />}>
-          <Route path="/" element={<DashboardPage />} />
-          <Route path="/manager" element={<DashboardPage />} />
-          <Route path="/employee" element={<DashboardPage />} />
+          <Route element={<MainLayout />}>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/manager" element={<DashboardPage />} />
+            <Route path="/employee" element={<DashboardPage />} />
+          </Route>
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
