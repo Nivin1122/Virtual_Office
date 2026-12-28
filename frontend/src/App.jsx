@@ -13,7 +13,7 @@ import DashboardPage from './pages/DashboardPage'
 import Navbar from './components/Navbar'
 import MainLayout from './layouts/MainLayout'
 import ProfilePage from './pages/ProfilePage'
-
+import ChatPage from './pages/ChatPage'
 
 
 
@@ -32,6 +32,8 @@ function App() {
             <Route path="/manager" element={<DashboardPage />} />
             <Route path="/employee" element={<DashboardPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/chat" element={<ChatPage />} />
+            <Route path="/chat/:userId" element={<ChatPage />} />
           </Route>
         </Route>
 
