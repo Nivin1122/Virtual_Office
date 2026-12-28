@@ -6,11 +6,23 @@ from django.contrib.auth.models import User
 class UserListSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source='user.username')
     email = serializers.EmailField(source='user.email')
+    first_name = serializers.CharField(source='user.first_name')
+    last_name = serializers.CharField(source='user.last_name')
+    profile_image = serializers.ImageField(read_only=True)
 
     class Meta:
         model = UserProfile
-        fields = ['id', 'username', 'email', 'role']
-
+        fields = [
+            'id',
+            'username',
+            'first_name',
+            'last_name',
+            'email',
+            'role',
+            'profile_image',
+            'department',
+            'designation',
+        ]
 
 
 class UserProfileSerializer(serializers.ModelSerializer):

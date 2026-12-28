@@ -202,7 +202,7 @@ def employee_manager_list_view(request):
         user__is_active=True
     ).select_related('user').order_by('role', 'user__username')
 
-    serializer = UserListSerializer(users, many=True)
+    serializer = UserListSerializer(users, many=True, context={'request': request})
 
     return Response({
         'message': 'Users retrieved successfully',
