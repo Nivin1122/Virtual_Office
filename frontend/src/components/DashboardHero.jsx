@@ -43,13 +43,11 @@ function DashboardHero() {
   return (
     <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#E8EFE9] via-[#DCE6DF] to-[#C9D8CE] border border-[#CCD9D0] p-8 md:p-10 text-[#263B35] shadow-sm">
 
-      {/* Background Decoration */}
       <div className="absolute -right-20 -top-32 h-80 w-80 rounded-full bg-[#A8BDAE]/30 blur-3xl" />
       <div className="absolute -bottom-32 right-1/3 h-72 w-72 rounded-full bg-[#8DA795]/20 blur-3xl" />
 
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
 
-        {/* Left Content */}
         <div>
 
           <div className="inline-flex items-center gap-2 rounded-full border border-[#B9CCBE] bg-white/60 px-3 py-1.5 text-xs font-semibold text-[#426653] mb-6">
@@ -95,7 +93,6 @@ function DashboardHero() {
           </div>
         </div>
 
-        {/* Right Content */}
         <div className="rounded-2xl border border-[#CFDCD1] bg-white/60 p-5 md:p-6 shadow-sm">
 
           <div className="flex items-center justify-between mb-6">

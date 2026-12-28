@@ -12,6 +12,7 @@ import AdminPage from './AdminPage'
 import DashboardPage from './pages/DashboardPage'
 import Navbar from './components/Navbar'
 import MainLayout from './layouts/MainLayout'
+import ProfilePage from './pages/ProfilePage'
 
 
 
@@ -30,11 +31,13 @@ function App() {
             <Route path="/" element={<DashboardPage />} />
             <Route path="/manager" element={<DashboardPage />} />
             <Route path="/employee" element={<DashboardPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
           </Route>
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
           <Route path="/admin-dashboard" element={<AdminPage />} />
+          <Route path="/admin-profile" element={<ProfilePage />} />
         </Route>
 
       </Routes>

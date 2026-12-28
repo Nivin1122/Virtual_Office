@@ -12,6 +12,7 @@ function DashboardPage() {
   return (
     <div className="p-6 md:p-8 space-y-6">
       <DashboardHero />
+      <TeamList />
     </div>
     
   );

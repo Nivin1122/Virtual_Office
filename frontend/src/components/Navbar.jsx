@@ -1,6 +1,7 @@
 
 import { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate, Link } from "react-router-dom";
+import { UserRound } from "lucide-react";
 import {
   LayoutDashboard,
   Users,
@@ -41,7 +42,7 @@ function Navbar() {
     <nav className="w-full bg-white border-b border-gray-200 sticky top-0 z-50">
       <div className="w-full px-8 lg:px-12 h-16 flex items-center justify-between">
 
-        {/* Logo */}
+
         <NavLink to="/home" className="flex items-center gap-3">
           <div className="bg-indigo-600 text-white p-2 rounded-lg">
             <LayoutDashboard size={21} />
@@ -52,7 +53,7 @@ function Navbar() {
           </span>
         </NavLink>
 
-        {/* Desktop Navigation */}
+
         <div className="hidden md:flex items-center gap-2">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -76,16 +77,16 @@ function Navbar() {
           })}
         </div>
 
-        {/* Right Section */}
+
         <div className="hidden md:flex items-center gap-5">
 
-          {/* Notifications */}
+
           <button className="relative text-gray-600 hover:text-indigo-600">
             <Bell size={21} />
             <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" />
           </button>
 
-          {/* Profile Dropdown */}
+
           <div className="relative">
             <button
               onClick={() => setProfileOpen(!profileOpen)}
@@ -105,14 +106,14 @@ function Navbar() {
             {profileOpen && (
               <div className="absolute right-0 mt-3 w-48 bg-white border border-gray-200 rounded-xl shadow-lg py-2">
 
-                <NavLink
-                  to="/profile"
+                <Link
+                  to={localStorage.getItem("role") === "admin" ? "/admin-profile" : "/profile"}
                   className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
                   onClick={() => setProfileOpen(false)}
                 >
                   <UserCircle size={17} />
                   My Profile
-                </NavLink>
+                </Link>
 
                 <NavLink
                   to="/settings"
@@ -137,7 +138,7 @@ function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Menu Button */}
+
         <button
           className="md:hidden text-gray-700"
           onClick={() => setMenuOpen(!menuOpen)}
@@ -146,7 +147,7 @@ function Navbar() {
         </button>
       </div>
 
-      {/* Mobile Navigation */}
+
       {menuOpen && (
         <div className="md:hidden border-t border-gray-200 px-6 py-4 space-y-2">
 
