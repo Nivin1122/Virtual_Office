@@ -2,6 +2,8 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import api from "./api/axios";
+
 
 function RegisterPage() {
     const navigate = useNavigate();
@@ -27,7 +29,7 @@ function RegisterPage() {
         }
 
         try {
-            await axios.post("http://localhost:8000/accounts/register_view/", {
+            await api.post("/accounts/register_view/", {
                 username: username.trim(),
                 password,
                 email: email.trim(),

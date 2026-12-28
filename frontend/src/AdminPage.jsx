@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import api from "./api/axios";
+
 
 function AdminPage() {
 
@@ -15,8 +17,8 @@ function AdminPage() {
     const fetchUsers = async () => {
 
         try {
-            const response = await axios.get(
-                "http://localhost:8000/accounts/admin_users_view/",
+            const response = await api.get(
+                "/accounts/admin_users_view/",
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -46,8 +48,8 @@ function AdminPage() {
     const handleApproval = async (userId, isApproved) => {
 
         try {
-            await axios.post(
-                `http://localhost:8000/accounts/approve_user_view/${userId}/`,
+            await api.post(
+                `/accounts/approve_user_view/${userId}/`,
                 {
                     is_approved: isApproved
                 },

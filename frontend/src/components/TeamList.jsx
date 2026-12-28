@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { Users, BriefcaseBusiness, ChevronDown, ChevronUp } from "lucide-react";
+import api from "../api/axios";
 
 function TeamList() {
   const [users, setUsers] = useState([]);
@@ -14,8 +15,8 @@ function TeamList() {
 
   const fetchUsers = async () => {
     try {
-      const response = await axios.get(
-        "http://localhost:8000/accounts/employee_manager_list_view/",
+      const response = await api.get(
+        "/accounts/employee_manager_list_view/",
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("access")}`,

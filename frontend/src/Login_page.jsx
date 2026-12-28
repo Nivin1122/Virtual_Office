@@ -2,13 +2,14 @@
 import { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import api from "./api/axios";
+
 
 function LoginPage() {
     const navigate = useNavigate();
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
 
-    const root_path = "http://localhost:8000/accounts/login_view/";
 
     const handleLogin = async (e) => {
         e.preventDefault();
@@ -29,7 +30,7 @@ function LoginPage() {
         }
 
         try {
-            const response = await axios.post(root_path, {
+            const response = await api.post("/accounts/login_view/", {
                 username: cleanUsername,
                 password
             });

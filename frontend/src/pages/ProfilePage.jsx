@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import api from "../api/axios";
 import {
   User,
   Mail,
@@ -12,7 +13,6 @@ import {
   Loader2,
 } from "lucide-react";
 
-const API_URL = "http://localhost:8000/accounts/my_profile_view/";
 
 export default function ProfilePage() {
   const [profile, setProfile] = useState(null);
@@ -34,13 +34,15 @@ export default function ProfilePage() {
     joining_date: "",
   });
 
+
+
   useEffect(() => {
     fetchProfile();
   }, []);
 
   const fetchProfile = async () => {
     try {
-      const response = await axios.get(API_URL, {
+      const response = await api.get("/accounts/my_profile_view/", {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("access")}`,
         },
@@ -119,7 +121,7 @@ export default function ProfilePage() {
         formData.append("profile_image", selectedImage);
       }
 
-      const response = await axios.patch(API_URL, formData, {
+      const response = await api.patch("/accounts/my_profile_view/", formData, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("access")}`,
         },
