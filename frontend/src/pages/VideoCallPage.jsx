@@ -12,18 +12,12 @@ import {
 
 import { useCall } from "../context/CallContext";
 
-
-
 // WEBRTC CONFIGURATION
 
 const ICE_SERVERS = {
   iceServers: [
-    {
-      urls: "stun:stun.l.google.com:19302",
-    },
-    {
-      urls: "stun:stun1.l.google.com:19302",
-    },
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
   ],
 };
 
@@ -41,26 +35,19 @@ const VideoCallPage = () => {
 
   const callId = searchParams.get("callId");
   const isInitiator = searchParams.get("initiator") === "1";
-
   const targetId = Number(userId);
 
-   
   // VIDEO REFERENCES
-   
 
   const localVideoRef = useRef(null);
   const remoteVideoRef = useRef(null);
 
-   
   // WEBRTC REFERENCES
-   
 
   const peerRef = useRef(null);
   const localStreamRef = useRef(null);
-
   const pendingCandidatesRef = useRef([]);
 
-  // Signal queue prevents messages from being overwritten.
   const signalQueueRef = useRef([]);
   const enqueuedCountRef = useRef(0);
   const processedCountRef = useRef(0);
@@ -70,21 +57,15 @@ const VideoCallPage = () => {
   const endingRef = useRef(false);
   const initializedRef = useRef(false);
 
-   
   // REACT STATES
-   
 
   const [cameraOn, setCameraOn] = useState(true);
   const [micOn, setMicOn] = useState(true);
-
   const [status, setStatus] = useState("Initializing camera...");
   const [error, setError] = useState("");
-
   const [peerReady, setPeerReady] = useState(false);
 
-   
   // SEND SIGNAL TO OTHER USER
-   
 
   const sendToOtherUser = async (type, extra = {}) => {
     if (!callId || !targetId) return false;
@@ -97,9 +78,7 @@ const VideoCallPage = () => {
     });
   };
 
-   
   // ADD PENDING ICE CANDIDATES
-   
 
   const addPendingCandidates = async () => {
     const peer = peerRef.current;
@@ -107,7 +86,6 @@ const VideoCallPage = () => {
     if (!peer || !peer.remoteDescription) return;
 
     const candidates = [...pendingCandidatesRef.current];
-
     pendingCandidatesRef.current = [];
 
     for (const candidate of candidates) {
@@ -123,9 +101,7 @@ const VideoCallPage = () => {
     }
   };
 
-   
   // CREATE PEER CONNECTION
-   
 
   const createPeerConnection = () => {
     if (peerRef.current) {
@@ -134,7 +110,6 @@ const VideoCallPage = () => {
 
     const peer = new RTCPeerConnection(ICE_SERVERS);
 
-    // ICE candidate generation
     peer.onicecandidate = async (event) => {
       if (!event.candidate) return;
 
@@ -149,7 +124,6 @@ const VideoCallPage = () => {
       }
     };
 
-    // Remote video/audio tracks
     peer.ontrack = (event) => {
       console.log("Remote track received:", event.track.kind);
 
@@ -157,10 +131,8 @@ const VideoCallPage = () => {
 
       let remoteStream = event.streams[0];
 
-      // Fallback when the browser does not provide a stream.
       if (!remoteStream) {
         remoteStream = new MediaStream();
-
         remoteStream.addTrack(event.track);
       }
 
@@ -173,7 +145,6 @@ const VideoCallPage = () => {
       setStatus("Connected");
     };
 
-    // Peer connection state
     peer.onconnectionstatechange = () => {
       console.log("Peer connection state:", peer.connectionState);
 
@@ -209,9 +180,7 @@ const VideoCallPage = () => {
     return peer;
   };
 
-   
   // START CAMERA AND MICROPHONE
-   
 
   const startMedia = async () => {
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -245,24 +214,18 @@ const VideoCallPage = () => {
 
     const peer = createPeerConnection();
 
-    // Add both camera and microphone tracks.
     stream.getTracks().forEach((track) => {
       peer.addTrack(track, stream);
-
       console.log("Local track added:", track.kind);
     });
 
     setCameraOn(true);
     setMicOn(true);
-
     setPeerReady(true);
-
     setStatus("Waiting for the other user...");
   };
 
-   
   // CLEAN UP CALL
-   
 
   const finishCall = async (notify = true) => {
     if (endingRef.current) return;
@@ -284,9 +247,7 @@ const VideoCallPage = () => {
     if (peerRef.current) {
       peerRef.current.ontrack = null;
       peerRef.current.onicecandidate = null;
-
       peerRef.current.close();
-
       peerRef.current = null;
     }
 
@@ -299,13 +260,10 @@ const VideoCallPage = () => {
     }
 
     clearCall();
-
     navigate(-1);
   };
 
-   
   // INITIALIZE CALL
-   
 
   useEffect(() => {
     mountedRef.current = true;
@@ -327,7 +285,6 @@ const VideoCallPage = () => {
     const initialize = async () => {
       try {
         console.log("Initializing video call...");
-
         await startMedia();
       } catch (err) {
         console.error("Camera or microphone error:", err);
@@ -362,20 +319,15 @@ const VideoCallPage = () => {
     };
   }, [callId, targetId, activeCall?.call_id]);
 
-   
   // PROCESS WEBRTC SIGNALS
-   
 
   useEffect(() => {
     if (!peerReady || !peerRef.current || endingRef.current) {
       return;
     }
 
-    // Add newly received signals to the queue.
     const newSignals = signals.slice(enqueuedCountRef.current);
-
     enqueuedCountRef.current = signals.length;
-
     signalQueueRef.current.push(...newSignals);
 
     const processQueue = async () => {
@@ -389,7 +341,6 @@ const VideoCallPage = () => {
           !endingRef.current
         ) {
           const currentSignal = signalQueueRef.current.shift();
-
           processedCountRef.current += 1;
 
           if (!currentSignal) continue;
@@ -407,23 +358,18 @@ const VideoCallPage = () => {
             currentSignal.type
           );
 
-          // Call rejected
           if (currentSignal.type === "call_reject") {
             setStatus("Call rejected");
-
             await finishCall(false);
             return;
           }
 
-          // Call ended
           if (currentSignal.type === "call_end") {
             setStatus("The other user ended the call");
-
             await finishCall(false);
             return;
           }
 
-          // Backend error
           if (currentSignal.type === "call_error") {
             setError(
               currentSignal.message || "Video call signaling error."
@@ -431,7 +377,8 @@ const VideoCallPage = () => {
             continue;
           }
 
-          // Caller receives acceptance.
+          // CALLER RECEIVES ACCEPTANCE
+
           if (
             currentSignal.type === "call_accept" &&
             isInitiator
@@ -444,7 +391,6 @@ const VideoCallPage = () => {
             setStatus("Calling...");
 
             const offer = await peer.createOffer();
-
             await peer.setLocalDescription(offer);
 
             const sent = await sendToOtherUser("offer", {
@@ -458,7 +404,8 @@ const VideoCallPage = () => {
             console.log("WebRTC offer sent");
           }
 
-          // Receiver receives offer.
+          // RECEIVER RECEIVES OFFER
+
           else if (
             currentSignal.type === "offer" &&
             !isInitiator
@@ -475,7 +422,6 @@ const VideoCallPage = () => {
             await addPendingCandidates();
 
             const answer = await peer.createAnswer();
-
             await peer.setLocalDescription(answer);
 
             const sent = await sendToOtherUser("answer", {
@@ -487,11 +433,11 @@ const VideoCallPage = () => {
             }
 
             console.log("WebRTC answer sent");
-
             setStatus("Connecting...");
           }
 
-          // Caller receives answer.
+          // CALLER RECEIVES ANSWER
+
           else if (
             currentSignal.type === "answer" &&
             isInitiator
@@ -503,11 +449,11 @@ const VideoCallPage = () => {
             await addPendingCandidates();
 
             console.log("Remote answer received");
-
             setStatus("Connecting...");
           }
 
-          // ICE candidate received.
+          // ICE CANDIDATE RECEIVED
+
           else if (currentSignal.type === "ice_candidate") {
             if (!currentSignal.candidate) continue;
 
@@ -535,7 +481,6 @@ const VideoCallPage = () => {
       } finally {
         processingRef.current = false;
 
-        // Process anything added while the queue was running.
         if (signalQueueRef.current.length > 0) {
           processQueue();
         }
@@ -545,9 +490,7 @@ const VideoCallPage = () => {
     processQueue();
   }, [signals, peerReady]);
 
-   
   // TOGGLE CAMERA
-   
 
   const toggleCamera = () => {
     const track = localStreamRef.current?.getVideoTracks()[0];
@@ -555,13 +498,10 @@ const VideoCallPage = () => {
     if (!track) return;
 
     track.enabled = !track.enabled;
-
     setCameraOn(track.enabled);
   };
 
-   
   // TOGGLE MICROPHONE
-   
 
   const toggleMic = () => {
     const track = localStreamRef.current?.getAudioTracks()[0];
@@ -569,125 +509,308 @@ const VideoCallPage = () => {
     if (!track) return;
 
     track.enabled = !track.enabled;
-
     setMicOn(track.enabled);
   };
 
-   
   // USER INTERFACE
-   
 
   return (
-    <div className="min-h-screen bg-slate-950 p-4 text-white">
+    <div className="min-h-screen bg-[#F4F7F4] p-4 text-[#263B35] md:p-7">
 
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-[1500px]">
 
-        {/* Header */}
+        {/* HEADER */}
 
-        <div className="mb-5 flex items-center justify-between">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
 
           <div>
-            <h1 className="text-2xl font-bold">
-              Video Call
+            <h1 className="text-2xl font-bold text-[#263B35]">
+              Start Meeting Now !!!
             </h1>
 
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-[#718078]">
               {activeCall?.username || `User ${userId}`}
             </p>
           </div>
 
-          <span className="rounded-full bg-slate-800 px-4 py-2 text-sm">
-            {status}
-          </span>
-
-        </div>
-
-        {/* Error */}
-
-        {error && (
-          <div className="mb-4 rounded-lg bg-red-500/20 p-4 text-red-300">
-            {error}
-          </div>
-        )}
-
-        {/* Video Windows */}
-
-        <div className="grid min-h-[65vh] grid-cols-1 gap-4 md:grid-cols-2">
-
-          {/* Remote video */}
-
-          <div className="relative min-h-[350px] overflow-hidden rounded-2xl bg-slate-800">
-
-            <video
-              ref={remoteVideoRef}
-              autoPlay
-              playsInline
-              className="h-full min-h-[350px] w-full object-cover"
+          <div className="flex items-center gap-2 rounded-xl border border-[#DCE5DF] bg-white px-4 py-2.5 shadow-sm">
+            <span
+              className={`h-2.5 w-2.5 rounded-full ${
+                status === "Connected"
+                  ? "bg-green-500"
+                  : "bg-amber-500"
+              }`}
             />
-
-            <span className="absolute bottom-4 left-4 rounded-lg bg-black/60 px-3 py-2 text-sm">
-              {activeCall?.username || "Other user"}
+            <span className="text-sm font-semibold text-[#344E41]">
+              {status}
             </span>
-
-          </div>
-
-          {/* Local video */}
-
-          <div className="relative min-h-[350px] overflow-hidden rounded-2xl bg-slate-800">
-
-            <video
-              ref={localVideoRef}
-              autoPlay
-              muted
-              playsInline
-              className="h-full min-h-[350px] w-full scale-x-[-1] object-cover"
-            />
-
-            <span className="absolute bottom-4 left-4 rounded-lg bg-black/60 px-3 py-2 text-sm">
-              You
-            </span>
-
           </div>
 
         </div>
 
-        {/* Controls */}
+        {/* MAIN LAYOUT */}
 
-        <div className="mt-8 flex items-center justify-center gap-5">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
 
-          <button
-            onClick={toggleMic}
-            disabled={!localStreamRef.current}
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-700 transition hover:bg-slate-600 disabled:opacity-50"
-            title="Toggle microphone"
-          >
-            {micOn ? (
-              <Mic size={22} />
-            ) : (
-              <MicOff size={22} />
+          {/* LEFT VIDEO SECTION */}
+
+          <div className="min-w-0">
+
+            {/* REMOTE VIDEO */}
+
+            <div className="relative min-h-[420px] overflow-hidden rounded-2xl border border-[#DCE5DF] bg-[#263B35] shadow-lg md:min-h-[560px]">
+
+              <video
+                ref={remoteVideoRef}
+                autoPlay
+                playsInline
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+
+              {/* Waiting message */}
+
+              {status !== "Connected" && (
+                <div className="absolute inset-0 flex items-center justify-center bg-[#263B35]/70">
+                  <div className="text-center">
+                    <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-[#DCE6DF] text-3xl font-bold text-[#344E41]">
+                      {(activeCall?.username || "U")
+                        .charAt(0)
+                        .toUpperCase()}
+                    </div>
+
+                    <p className="text-lg font-semibold text-white">
+                      {activeCall?.username || `User ${userId}`}
+                    </p>
+
+                    <p className="mt-2 text-sm text-[#DCE6DF]">
+                      {status}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* REMOTE USER NAME */}
+
+              <div className="absolute left-5 top-5 rounded-lg bg-[#263B35]/80 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm">
+                {activeCall?.username || "Other user"}
+              </div>
+
+              {/* LOCAL VIDEO PREVIEW */}
+
+              <div className="absolute bottom-24 right-4 h-32 w-44 overflow-hidden rounded-xl border-2 border-white/80 bg-[#344E41] shadow-xl sm:bottom-24 sm:right-6 sm:h-40 sm:w-56">
+
+                <video
+                  ref={localVideoRef}
+                  autoPlay
+                  muted
+                  playsInline
+                  className="h-full w-full scale-x-[-1] object-cover"
+                />
+
+                {!cameraOn && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-[#344E41]">
+                    <VideoOff size={28} className="text-white" />
+                  </div>
+                )}
+
+                <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-2 py-1 text-xs text-white">
+                  You
+                </span>
+
+              </div>
+
+              {/* CALL CONTROLS */}
+
+              <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-2xl bg-[#263B35]/95 px-5 py-3 shadow-xl backdrop-blur-md sm:gap-6 sm:px-7">
+
+                <button
+                  onClick={toggleCamera}
+                  disabled={!localStreamRef.current}
+                  title="Toggle camera"
+                  className={`flex h-12 w-12 items-center justify-center rounded-xl transition disabled:opacity-50 ${
+                    cameraOn
+                      ? "bg-white text-[#344E41] hover:bg-[#DCE6DF]"
+                      : "bg-red-500 text-white hover:bg-red-600"
+                  }`}
+                >
+                  {cameraOn ? (
+                    <Video size={21} />
+                  ) : (
+                    <VideoOff size={21} />
+                  )}
+                </button>
+
+                <button
+                  onClick={toggleMic}
+                  disabled={!localStreamRef.current}
+                  title="Toggle microphone"
+                  className={`flex h-12 w-12 items-center justify-center rounded-xl transition disabled:opacity-50 ${
+                    micOn
+                      ? "bg-white text-[#344E41] hover:bg-[#DCE6DF]"
+                      : "bg-red-500 text-white hover:bg-red-600"
+                  }`}
+                >
+                  {micOn ? (
+                    <Mic size={21} />
+                  ) : (
+                    <MicOff size={21} />
+                  )}
+                </button>
+
+                <button
+                  onClick={() => finishCall(true)}
+                  title="End call"
+                  className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-600 text-white transition hover:bg-red-700"
+                >
+                  <PhoneOff size={22} />
+                </button>
+
+              </div>
+
+            </div>
+
+            {/* ERROR MESSAGE */}
+
+            {error && (
+              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                {error}
+              </div>
             )}
-          </button>
 
-          <button
-            onClick={toggleCamera}
-            disabled={!localStreamRef.current}
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-700 transition hover:bg-slate-600 disabled:opacity-50"
-            title="Toggle camera"
-          >
-            {cameraOn ? (
-              <Video size={22} />
-            ) : (
-              <VideoOff size={22} />
-            )}
-          </button>
+          </div>
 
-          <button
-            onClick={() => finishCall(true)}
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-red-600 transition hover:bg-red-700"
-            title="End call"
-          >
-            <PhoneOff size={23} />
-          </button>
+          {/* RIGHT SIDEBAR */}
+
+          <aside className="space-y-5">
+
+            {/* PARTICIPANT CARD */}
+
+            <div className="rounded-2xl border border-[#DCE5DF] bg-white p-5 shadow-sm">
+
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#819087]">
+                Meeting participant
+              </p>
+
+              <div className="mt-4 flex items-center gap-3">
+
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#DCE6DF] text-lg font-bold text-[#344E41]">
+                  {(activeCall?.username || "U")
+                    .charAt(0)
+                    .toUpperCase()}
+                </div>
+
+                <div className="min-w-0">
+                  <h2 className="truncate text-base font-bold text-[#263B35]">
+                    {activeCall?.username || `User ${userId}`}
+                  </h2>
+
+                  <p className="mt-1 text-xs text-[#819087]">
+                    Participant
+                  </p>
+                </div>
+
+              </div>
+
+              <div className="mt-5 space-y-3 border-t border-[#EDF1EE] pt-4">
+
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-[#819087]">Username</span>
+                  <span className="font-semibold text-[#344E41]">
+                    {activeCall?.username || "Unknown"}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-[#819087]">User ID</span>
+                  <span className="font-semibold text-[#344E41]">
+                    {userId}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-[#819087]">Call status</span>
+                  <span className="font-semibold text-[#426653]">
+                    {status}
+                  </span>
+                </div>
+
+              </div>
+
+            </div>
+
+            {/* CALL INFORMATION */}
+
+            <div className="rounded-2xl border border-[#DCE5DF] bg-white p-5 shadow-sm">
+
+              <h3 className="text-sm font-bold text-[#263B35]">
+                Meeting Information
+              </h3>
+
+              <div className="mt-4 space-y-4">
+
+                <div>
+                  <p className="text-xs text-[#819087]">
+                    Meeting type
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-[#344E41]">
+                    Video Meeting
+                  </p>
+                </div>
+
+                <div className="border-t border-[#EDF1EE] pt-3">
+                  <p className="text-xs text-[#819087]">
+                    Meeting ID
+                  </p>
+                  <p className="mt-1 break-all text-sm font-semibold text-[#344E41]">
+                    {callId || "Unavailable"}
+                  </p>
+                </div>
+
+                <div className="border-t border-[#EDF1EE] pt-3">
+                  <p className="text-xs text-[#819087]">
+                    Your camera
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-[#344E41]">
+                    {cameraOn ? "Enabled" : "Disabled"}
+                  </p>
+                </div>
+
+                <div className="border-t border-[#EDF1EE] pt-3">
+                  <p className="text-xs text-[#819087]">
+                    Your microphone
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-[#344E41]">
+                    {micOn ? "Enabled" : "Disabled"}
+                  </p>
+                </div>
+
+              </div>
+
+            </div>
+
+            {/* MEETING ACTIONS */}
+
+            <div className="rounded-2xl border border-[#DCE5DF] bg-gradient-to-br from-[#E8EFE9] to-[#DCE6DF] p-5">
+
+              <h3 className="text-base font-bold text-[#263B35]">
+                Meeting in progress
+              </h3>
+
+              <p className="mt-2 text-sm leading-6 text-[#596C62]">
+                Your video and audio controls are available below the meeting window.
+              </p>
+
+              <button
+                onClick={() => finishCall(true)}
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#344E41] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#263B35]"
+              >
+                <PhoneOff size={17} />
+                End Meeting
+              </button>
+
+            </div>
+
+          </aside>
 
         </div>
 
