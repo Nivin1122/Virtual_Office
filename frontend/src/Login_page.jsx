@@ -40,6 +40,8 @@ function LoginPage() {
             localStorage.setItem("username", cleanUsername);
             localStorage.setItem("role", response.data.role);
 
+            window.dispatchEvent(new Event("auth-changed"));
+
             alert("Login successful!");
 
             if (response.data.role === "manager") {

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import api from "../api/axios";
 import { useNavigate } from "react-router-dom";
+import { useCall } from "../context/CallContext";
 
 
 
@@ -20,6 +21,8 @@ function TeamList() {
 
   const [showAllEmployees, setShowAllEmployees] = useState(false);
   const [showAllManagers, setShowAllManagers] = useState(false);
+
+  const { startCall } = useCall();
 
   const navigate = useNavigate();
 
@@ -51,8 +54,8 @@ function TeamList() {
     navigate(`/chat/${user.user_id}`);
   };
 
-  const handleVideoCall = (user) => {
-    console.log("Video call with:", user.username);
+  const handleVideoCall = async (user) => {
+    await startCall(user);
   };
 
   const renderMembers = (members, showAll, setShowAll) => {
@@ -128,13 +131,14 @@ function TeamList() {
                         Chat
                     </button>
 
+
                     <button
                       onClick={() => handleVideoCall(user)}
-                      className="flex items-center justify-center gap-2 rounded-lg border border-[#B9CCBE] bg-[#E8EFE9] px-2 py-2.5 text-xs font-semibold text-[#344E41] transition hover:bg-[#DCE6DF]"
-                    >
+                      className="flex items-center justify-center gap-2 rounded-lg border border-[#B9CCBE] bg-[#E8EFE9] px-2 py-2.5 text-xs font-semibold text-[#344E41] transition hover:bg-[#DCE6DF]">
                       <Video size={15} />
                       Video Call
                     </button>
+
                   </div>
                 </div>
               </div>
